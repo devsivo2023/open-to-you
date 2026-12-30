@@ -106,7 +106,7 @@ function verdict(job) {
     <div class="body">${reasons}
     ${r.labelMisleads ? '<p class="warn"><strong>The label is misleading here.</strong> It says US work authorization isn’t required, but the post still limits where you can be.</p>' : ''}
     ${r.locationDiffers ? `<p class="warn"><strong>The location line says something else.</strong> It reads “${esc(job.location)}”, but the post is clear.</p>` : ''}
-    ${quoted ? '<button class="link" data-do="find">${r.reasons[0].from === 'location' ? 'Find it on the page' : 'Find it in the post'}</button>' : ''}${next}</div></section>`;
+    ${quoted ? `<button class="link" data-do="find">${r.reasons[0].from === 'location' ? 'Find it on the page' : 'Find it in the post'}</button>` : ''}${next}</div></section>`;
 }
 
 function drawDetail() {
