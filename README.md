@@ -14,6 +14,8 @@ Pick the country you're applying from. Each job then shows one of three answers:
 - **Not open to Kenya:** with the sentence that rules you out, and a warning when the label says otherwise.
 - **Ask first:** the post leaves it unclear, so a ready question goes to the employer. The answer updates the job for everyone applying from that country.
 
+It also compares the post with the location line and the work authorization label. When they disagree, it says so. If neither one settles it, the answer is Ask first.
+
 Working hours also show in your own time, because 9 AM to 5 PM Pacific is 8 PM to 4 AM in Nairobi in January.
 
 ## Run it
@@ -41,7 +43,7 @@ The rules that decide the answer are in `src/eligibility.js`, apart from the pag
 
 ## Assumptions, and what is faked
 
-- The reader looks for about six kinds of sentence. Real posts use many more wordings, so a real version would need employers to fill in a "Where can applicants be?" field, with reading the text as a backup.
+- The reader knows a limited set of wordings, each with a test in `test/wordings.test.js`. Real posts use many more, so a real version would need employers to fill in a "Where can applicants be?" field, with reading the text as a backup.
 - When nothing is stated, the answer is "Ask first". A wrong "no" costs someone a job, so Apply always stays available.
 - Sending a question, the employer's answer, Save and Apply are all faked. Nothing leaves the page.
 - The country list is short: 12 countries.

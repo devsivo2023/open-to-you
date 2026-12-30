@@ -37,7 +37,7 @@ const TAG = {
   ask: (job) => (state.asked[key(job)] ? 'Question sent' : 'Ask first'),
 };
 const logo = (job) => `<span class="logo" style="background:${job.color}" aria-hidden="true">${esc(job.employer[0])}</span>`;
-const where = (job) => (job.remote ? 'Remote' : `Onsite in ${job.city}`);
+const where = (job) => (job.remote ? job.location ?? 'Remote' : `Onsite in ${job.city}`);
 
 // ---- Filters ----
 const matches = (job) => `${job.title} ${job.employer} ${job.description}`.toLowerCase().includes(state.query);
@@ -62,7 +62,7 @@ function drawList() {
     return `<li><button class="row" data-job="${job.id}" aria-current="${job.id === state.job}">
       ${logo(job)}<span><span class="who">${esc(job.employer)}</span>
       <span class="what">${esc(job.title)}</span>
-      <span class="meta">${job.pay} · ${job.type} · ${where(job)}</span>
+      <span class="meta">${job.pay} · ${job.type} · ${esc(where(job))}</span>
       ${status === 'unset' ? '' : `<span class="tag ${status}">${icon(status)}${TAG[status](job)}</span>`}</span></button></li>`;
   }).join('') || `<li class="empty"><b>No jobs here</b><p>${state.query ? 'Try a shorter search, or look at all jobs.' : 'Nothing matches this filter right now.'}</p><button class="btn" id="reset">Show all jobs</button></li>`;
 }
@@ -72,7 +72,10 @@ const question = (job) => {
   const ask = job.remote
     ? `Your post says the work is remote, but not where applicants can live. Can I apply from ${place()}?`
     : `Your post says the work is in ${job.city}. Can I apply from ${place()}, and would you help with a visa?`;
-  const about = check(job).reasons.find((r) => /SSN/.test(r.why)) ? `Your post asks for a US tax number before payment. Can I apply from ${place()} and be paid another way?` : ask;
+  const [first] = check(job).reasons;
+  const about = /SSN/.test(first.why) ? `Your post asks for a US tax number before payment. Can I apply from ${place()} and be paid another way?`
+    : first.quote ? `Your ${first.from === 'location' ? 'location line' : 'post'} says “${first.quote}”${first.from === 'location' ? '.' : ''} Can I apply from ${place()}?`
+    : ask;
   return `Hello,\n\nI’m interested in the ${job.title} job. ${about}\n\nThank you,\nWanjiru`;
 };
 
@@ -83,7 +86,7 @@ function verdict(job) {
   const r = check(job);
   const sent = state.asked[key(job)];
   const title = { open: `Yes, you can apply from ${place()}`, closed: `You can’t apply from ${place()}`, ask: r.reasons.some((x) => x.quote) ? `Check one thing before applying from ${place()}` : `The post doesn’t say if you can apply from ${place()}` }[r.status];
-  const reasons = r.reasons.map(({ why, quote }) => `<p>${esc(why)}</p>${quote ? `<blockquote><cite>From the post</cite>“${esc(quote)}”</blockquote>` : ''}`).join('');
+  const reasons = r.reasons.map(({ why, quote, from }) => `<p>${esc(why)}</p>${quote ? `<blockquote><cite>From the ${from === 'location' ? 'location line' : 'post'}</cite>“${esc(quote)}”</blockquote>` : ''}`).join('');
   const quoted = r.reasons.some((x) => x.quote);
 
   let next = '';
@@ -102,12 +105,13 @@ function verdict(job) {
     <header class="${r.status}">${icon(r.status)}<span>${title}</span></header>
     <div class="body">${reasons}
     ${r.labelMisleads ? '<p class="warn"><strong>The label is misleading here.</strong> It says US work authorization isn’t required, but the post still limits where you can be.</p>' : ''}
-    ${quoted ? '<button class="link" data-do="find">Find it in the post</button>' : ''}${next}</div></section>`;
+    ${r.locationDiffers ? `<p class="warn"><strong>The location line says something else.</strong> It reads “${esc(job.location)}”, but the post is clear.</p>` : ''}
+    ${quoted ? `<button class="link" data-do="find">${r.reasons[0].from === 'location' ? 'Find it on the page' : 'Find it in the post'}</button>` : ''}${next}</div></section>`;
 }
 
 function drawDetail() {
   const job = JOBS.find((j) => j.id === state.job);
-  const quotes = check(job).reasons.map((r) => r.quote);
+  const quotes = check(job).reasons.map((r) => r.quote).filter(Boolean);
   const local = hoursAt(job.hours, state.country);
   $('detail').innerHTML = `
     <button class="btn back" data-do="back">‹ All jobs</button>
@@ -117,7 +121,7 @@ function drawDetail() {
     <div class="acts"><button class="btn" data-do="save">Save</button><button class="btn dark" data-do="apply">Apply</button></div>
     ${verdict(job)}
     <section class="glance"><h3>At a glance</h3>
-      <p>${job.pay}</p><p>${where(job)}</p><p>${job.kind}<small>${job.type}</small></p>
+      <p>${job.pay}</p><p>${quotes.includes(job.location) ? `<mark>${esc(where(job))}</mark>` : esc(where(job))}</p><p>${job.kind}<small>${job.type}</small></p>
       ${job.hours ? `<p>${job.hours.label}${local ? `<small>That’s ${local}</small>` : ''}</p>` : ''}
       <p>US work authorization ${job.usAuthLabel === 'unknown' ? 'requirements unknown' : job.usAuthLabel}</p></section>
     <section class="desc"><h3>Job description</h3><p>${splitSentences(job.description).map((s) => (quotes.includes(s) ? `<mark>${esc(s)}</mark>` : esc(s))).join(' ')}</p></section>`;

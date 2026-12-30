@@ -8,10 +8,10 @@ const job = (id) => JOBS.find((j) => j.id === id);
 const kenya = { country: 'KE', usAuthorized: false };
 
 test('a student in Kenya', () => {
-  assert.deepEqual(statuses(kenya), ['closed', 'open', 'ask', 'open', 'ask', 'open', 'closed', 'ask', 'closed', 'open']);
+  assert.deepEqual(statuses(kenya), ['closed', 'open', 'ask', 'open', 'ask', 'open', 'closed', 'ask', 'closed', 'open', 'ask', 'closed', 'open']);
 });
 test('a student in the United States', () => {
-  assert.deepEqual(statuses({ country: 'US', usAuthorized: true }), ['open', 'open', 'ask', 'closed', 'open', 'ask', 'open', 'open', 'closed', 'open']);
+  assert.deepEqual(statuses({ country: 'US', usAuthorized: true }), ['open', 'open', 'ask', 'closed', 'open', 'ask', 'open', 'open', 'closed', 'open', 'open', 'closed', 'open']);
 });
 test('a student in Germany is inside Europe', () => {
   assert.equal(checkJob(job(9), { country: 'DE' }).status, 'open');

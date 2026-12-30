@@ -37,7 +37,7 @@
     <div class="chips" id="chips" role="group" aria-label="Show jobs"></div>
     <main class="split" id="split">
       <section class="list" aria-label="Jobs list">
-        <p id="count" class="count" role="status"></p>
+        <p id="count" class="count" role="status">Loading jobs…</p>
         <ul id="jobs"></ul>
       </section>
       <article id="detail" class="detail" tabindex="-1" aria-label="Job details"></article>
@@ -45,6 +45,14 @@
   </div>
 </div>
 <div id="toast" class="toast" role="status"></div>
-<script type="module" src="src/app.js"></script>
+<noscript><p class="notice">This prototype needs JavaScript to show the jobs.</p></noscript>
+<script>
+  // If the page's code can't load, say so instead of waiting forever.
+  function loadFailed() {
+    document.getElementById('count').textContent = 'The jobs didn’t load.';
+    document.getElementById('jobs').innerHTML = '<li class="empty"><b>Something went wrong</b><p>Check your connection, then try again.</p><button class="btn" onclick="location.reload()">Try again</button></li>';
+  }
+</script>
+<script type="module" src="src/app.js" onerror="loadFailed()"></script>
 </body>
 </html>
