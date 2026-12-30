@@ -2,6 +2,8 @@
 
 An unofficial prototype of one change to Handshake's job search. All jobs, employers and people in it are made up. It isn't made or approved by Handshake.
 
+Try it: https://open-to-you.vercel.app
+
 ## The problem
 
 I live in Kenya. A job can say "Remote" and "US work authorization not required" and still be closed to me, and I often find that out only after reading the whole post. In a small check of 15 posts with that label on December 29, 2026, 12 didn't say whether someone in Kenya could apply.
@@ -35,7 +37,7 @@ My rules for an agent: it can write code and tests on its own, but it doesn't pu
 
 ## One AI output I kept, changed or threw out
 
-TO WRITE BY STEPHEN before this goes public.
+I changed the AI's first rule for visas. It read "We do not sponsor visas" as an offer of help, so a job could show as open when it wasn't. A wrong yes wastes a student's time, so I had it fixed and tested.
 
 ## One choice in the code
 
