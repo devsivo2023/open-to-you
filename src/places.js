@@ -19,6 +19,15 @@ const ALIASES = {
   GB: ['united kingdom', 'u.k.'],
 };
 
+// Capitals only, so "join us" isn't a country. "US dollars" and "US tax number" say nothing about place.
+const SHORT = { US: /\bUS\b(?! (dollars|tax|bank|time))/, GB: /\bUK\b/ };
+
+const STATES = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming'];
+const STATE = new RegExp(`\\b(${[...STATES].sort((a, b) => b.length - a.length).join('|')})\\b`, 'g');
+
+// US states named in a piece of text, in the order they appear.
+export const statesIn = (text) => [...new Set(text.match(STATE) ?? [])];
+
 export const inSentence = (code) => (['US', 'GB', 'PH'].includes(code) ? 'the ' : '') + COUNTRIES[code].name;
 
 // Which of our countries does a piece of text name, directly or by region?
@@ -27,6 +36,6 @@ export function countriesIn(text) {
   const has = (word) => new RegExp(`(^|[^a-z])${word.replace(/\./g, '\\.')}([^a-z]|$)`).test(t);
   return Object.keys(COUNTRIES).filter((code) => {
     const names = ALIASES[code] ?? [COUNTRIES[code].name.toLowerCase()];
-    return names.some(has) || COUNTRIES[code].regions.some(has);
+    return names.some(has) || SHORT[code]?.test(text) || COUNTRIES[code].regions.some(has);
   });
 }
